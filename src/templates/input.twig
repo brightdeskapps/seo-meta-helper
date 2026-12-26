@@ -1,0 +1,56 @@
+{% set domain = 'seo-meta-helper' %}
+<div class="bd-seo" data-bd-panel data-bd-seo data-metrics="{{ metrics ? '1' : '0' }}" data-is-sample="{{ sample ? '1' : '0' }}"
+     data-element-id="{{ elementId }}" data-site-id="{{ siteId }}" data-suffix="{{ suffix }}" data-entry-title="{{ entryTitle }}"
+     data-fallback-description="{{ fallbackDescription }}"
+     data-msg-chars="{{ 'chars'|t(domain) }}" data-msg-chars-only="{{ 'charsOnly'|t(domain) }}" data-msg-none="{{ 'state.none'|t(domain) }}" data-msg-wide="{{ 'wide'|t(domain) }}" data-msg-long="{{ 'long'|t(domain) }}"
+     data-msg-checking="{{ 'check.running'|t(domain) }}" data-msg-failed="{{ 'check.failed'|t(domain) }}"
+     data-msg-ok="{{ 'state.ok'|t(domain) }}" data-msg-missing="{{ 'state.missing'|t(domain) }}" data-msg-duplicate="{{ 'state.duplicate'|t(domain) }}">
+    <div class="bd-seo-grid">
+        <div class="bd-seo-inputs">
+            <div class="bd-seo-row">
+                <label for="{{ id }}-title">{{ 'title'|t(domain) }}</label>
+                <input type="text" class="text fullwidth" id="{{ id }}-title" {% if name %}name="{{ name }}[title]"{% endif %} value="{{ value.title }}"
+                       maxlength="200" placeholder="{{ entryTitle ?: 'titleHint'|t(domain) }}" data-seo-title>
+                <p class="bd-seo-count light" data-seo-title-count aria-live="polite"></p>
+            </div>
+            <div class="bd-seo-row">
+                <label for="{{ id }}-description">{{ 'description'|t(domain) }}</label>
+                <textarea class="text fullwidth" rows="3" id="{{ id }}-description" {% if name %}name="{{ name }}[description]"{% endif %}
+                          maxlength="400" placeholder="{{ fallbackDescription ?: 'descriptionHint'|t(domain) }}" data-seo-description>{{ value.description }}</textarea>
+                <p class="bd-seo-count light" data-seo-description-count aria-live="polite"></p>
+            </div>
+            {% if not sample %}
+            <div class="bd-seo-row">
+                <input type="hidden" name="{{ name }}[noindex]" value="">
+                <input type="checkbox" class="checkbox" id="{{ id }}-noindex" name="{{ name }}[noindex]" value="1" {{ value.noindex ? 'checked' }} data-seo-noindex>
+                <label for="{{ id }}-noindex">{{ 'noindex'|t(domain) }}</label>
+                <p class="light bd-seo-tip">{{ 'noindexTip'|t(domain) }}</p>
+            </div>
+            {% endif %}
+        </div>
+        <figure class="bd-serp" aria-label="{{ 'preview'|t(domain) }}">
+            <figcaption class="bd-serp-label">{{ 'preview'|t(domain) }}</figcaption>
+            <div class="bd-serp-site">
+                <span class="bd-serp-favicon" aria-hidden="true"></span>
+                <span class="bd-serp-url" data-seo-url>{{ url }}</span>
+            </div>
+            <p class="bd-serp-title" data-seo-preview-title></p>
+            <p class="bd-serp-desc" data-seo-preview-description></p>
+            <p class="bd-serp-noindex" data-seo-preview-noindex hidden>{{ 'previewNoindex'|t(domain) }}</p>
+        </figure>
+    </div>
+    {% if live %}
+    <div class="bd-seo-check">
+        <button type="button" class="btn small" data-seo-check>{{ 'check.button'|t(domain) }}</button>
+        <span class="light">{{ 'check.tip'|t(domain) }}</span>
+        <p class="bd-seo-status" role="status" aria-live="polite" data-seo-status></p>
+        <table class="data bd-seo-table" data-seo-table hidden>
+            <thead><tr><th scope="col">{{ 'check.tag'|t(domain) }}</th><th scope="col">{{ 'check.count'|t(domain) }}</th><th scope="col">{{ 'check.state'|t(domain) }}</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if not sample %}
+    <p class="bd-after" data-bd-after hidden><a data-bd-review hidden href="https://plugins.craftcms.com/seo-meta-helper/reviews" target="_blank" rel="noopener">{{ 'review'|t(domain) }}</a> <a href="https://brightdeskapps.com/" target="_blank" rel="noopener">{{ 'more'|t(domain) }}</a></p>
+    {% endif %}
+</div>

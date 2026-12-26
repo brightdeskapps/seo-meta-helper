@@ -1,0 +1,18 @@
+{% set domain = 'seo-meta-helper' %}
+<p>{{ 'utilityIntro'|t(domain, {n: scanned}) }}</p>
+{% if rows is empty %}
+    <p class="bd-seo-clean">{{ 'utilityClean'|t(domain) }}</p>
+{% else %}
+<table class="data fullwidth">
+    <thead><tr><th scope="col">{{ 'utilityEntry'|t(domain) }}</th><th scope="col">{{ 'utilitySection'|t(domain) }}</th><th scope="col">{{ 'utilityIssue'|t(domain) }}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td><a href="{{ row.entry.cpEditUrl }}">{{ row.entry.title }}</a></td>
+            <td>{{ row.entry.section.name ?? '' }}</td>
+            <td>{{ row.issues|join(' · ') }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}

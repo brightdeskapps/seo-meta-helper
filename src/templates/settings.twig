@@ -1,0 +1,30 @@
+{% import '_includes/forms.twig' as forms %}
+{% set domain = 'seo-meta-helper' %}
+<div data-bd-onboard>
+    <h2>{{ 'sampleTitle'|t(domain) }}</h2>
+    <p>{{ 'sampleTip'|t(domain) }}</p>
+    <div class="bd-sample-pick" role="group" aria-label="{{ 'sampleTitle'|t(domain) }}">
+        {% for s in samples %}<button type="button" class="btn{{ loop.first ? ' active' }}" data-sample="{{ s.id }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ s.label }}</button>{% endfor %}
+        <button type="button" class="btn" data-sample-skip>{{ 'skip'|t(domain) }}</button>
+    </div>
+    {% for s in samples %}
+    <div data-sample-body="{{ s.id }}" {{ not loop.first ? 'hidden' }}>
+        {% include 'seo-meta-helper/input' with {name:'', id:'bd-sample-' ~ s.id, value:{title:s.title, description:s.description, noindex:false},
+            entryTitle:s.title, fallbackDescription:'', url:'https://example.com/' ~ s.path, suffix:settings.titleSuffix|replace({'{siteName}': siteName}),
+            elementId:null, siteId:null, live:false, metrics:settings.metrics, sample:true} only %}
+    </div>
+    {% endfor %}
+    <p class="light">{{ 'sampleEdit'|t(domain) }}</p>
+    <p class="bd-after">{{ 'twigTip'|t(domain) }} <code>{{ '{{ craft.seoMeta.tags(entry) }}' }}</code> <a href="https://brightdeskapps.com/" target="_blank" rel="noopener">{{ 'more'|t(domain) }}</a></p>
+</div>
+<hr>
+<h2>{{ 'outputTitle'|t(domain) }}</h2>
+{{ forms.textField({label:'suffix'|t(domain), instructions:'suffixTip'|t(domain), id:'titleSuffix', name:'titleSuffix', value:settings.titleSuffix, errors:settings.getErrors('titleSuffix')}) }}
+{{ forms.lightswitchField({label:'autoHead'|t(domain), instructions:'autoHeadTip'|t(domain), id:'autoHead', name:'autoHead', on:settings.autoHead}) }}
+{{ forms.lightswitchField({label:'replace'|t(domain), instructions:'replaceTip'|t(domain), id:'replaceExisting', name:'replaceExisting', on:settings.replaceExisting}) }}
+<hr>
+<h2>{{ 'sitemapTitle'|t(domain) }}</h2>
+{{ forms.lightswitchField({label:'sitemap'|t(domain), instructions:'sitemapTip'|t(domain), id:'sitemap', name:'sitemap', on:settings.sitemap}) }}
+{{ forms.textField({label:'sitemapSections'|t(domain), instructions:'sitemapSectionsTip'|t(domain), id:'sitemapSections', name:'sitemapSections', value:settings.sitemapSections, errors:settings.getErrors('sitemapSections'), placeholder:'blog, pages'}) }}
+<hr>
+{{ forms.lightswitchField({label:'metrics'|t(domain), instructions:'metricsTip'|t(domain), id:'metrics', name:'metrics', on:settings.metrics}) }}

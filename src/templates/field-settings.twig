@@ -1,0 +1,7 @@
+{% import '_includes/forms.twig' as forms %}
+{% set domain = 'seo-meta-helper' %}
+{{ forms.selectField({label:'descriptionSource'|t(domain), instructions:'descriptionSourceTip'|t(domain), id:'descriptionSource', name:'descriptionSource', value:field.descriptionSource, options:textFields, errors:field.getErrors('descriptionSource')}) }}
+{{ forms.selectField({label:'imageSource'|t(domain), instructions:'imageSourceTip'|t(domain), id:'imageSource', name:'imageSource', value:field.imageSource, options:assetFields, errors:field.getErrors('imageSource')}) }}
+{{ forms.selectField({label:'ogType'|t(domain), id:'ogType', name:'ogType', value:field.ogType, options:[
+    {label:'website', value:'website'}, {label:'article', value:'article'}, {label:'product', value:'product'}, {label:'profile', value:'profile'},
+]}) }}

@@ -1,0 +1,31 @@
+{
+  "name": "brightdesk/seo-meta-helper",
+  "description": "Search titles, descriptions and share tags for Craft entries, with a live search result preview and one clean set of tags per page.",
+  "type": "craft-plugin",
+  "license": "proprietary",
+  "authors": [
+    {
+      "name": "BrightDesk Apps",
+      "homepage": "https://brightdeskapps.com"
+    }
+  ],
+  "support": {
+    "email": "support@brightdeskapps.com",
+    "docs": "https://brightdeskapps.com/craft/seo-meta-helper"
+  },
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.12.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "brightdesk\\seometa\\": "src/"
+    }
+  },
+  "extra": {
+    "name": "SEO Meta Helper",
+    "handle": "seo-meta-helper",
+    "class": "brightdesk\\seometa\\Plugin",
+    "documentationUrl": "https://brightdeskapps.com/craft/seo-meta-helper"
+  }
+}

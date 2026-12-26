@@ -1,0 +1,147 @@
+[data-bd-panel] [hidden],
+[data-bd-onboard] [hidden] {
+    display: none;
+}
+
+.bd-seo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    max-width: 680px;
+}
+
+.bd-seo-row + .bd-seo-row {
+    margin-top: 14px;
+}
+
+.bd-seo-row > label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #3f4d5a;
+}
+
+.bd-seo-count {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.bd-seo-count.bd-seo-warn {
+    color: #a15c22;
+}
+
+.bd-seo-tip {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.bd-serp {
+    margin: 0;
+    padding: 14px 16px 16px;
+    border: 1px solid #cdd8e4;
+    border-radius: 4px;
+    background: #fff;
+    font-family: Arial, sans-serif;
+}
+
+.bd-serp-label {
+    margin-bottom: 10px;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #606d7b;
+}
+
+.bd-serp-site {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #202124;
+}
+
+.bd-serp-favicon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #e4e8ee;
+    flex: none;
+}
+
+.bd-serp-url {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #4d5156;
+    font-size: 13px;
+}
+
+.bd-serp-title {
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 6px 0 3px;
+    font-size: 20px;
+    line-height: 1.3;
+    color: #2a3f9e;
+}
+
+.bd-serp-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.58;
+    color: #4d5156;
+}
+
+.bd-serp-noindex {
+    margin: 10px 0 0;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: #a15c22;
+}
+
+.bd-seo-check {
+    margin-top: 16px;
+}
+
+.bd-seo-status:empty {
+    display: none;
+}
+
+.bd-seo-status {
+    margin: 8px 0 0;
+}
+
+.bd-seo-table {
+    margin-top: 8px;
+    max-width: 560px;
+}
+
+.bd-state-duplicate td:last-child {
+    color: #a8322a;
+    font-weight: bold;
+}
+
+.bd-state-missing td:last-child {
+    color: #606d7b;
+}
+
+.bd-sample-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.bd-sample-pick .btn.active {
+    background-color: #cdd8e4;
+}
+
+.bd-after {
+    margin-top: 12px;
+}
+
+.bd-after a + a {
+    margin-left: 12px;
+}
