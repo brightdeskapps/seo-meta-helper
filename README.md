@@ -25,7 +25,7 @@ Click **Check live page tags** on a live entry to see which tags its public page
 
 ## Sitemap
 
-Turn on `/sitemap.xml` in settings if you want a sitemap. It lists live entries with URLs and last-modified dates. You can limit it to selected sections. It omits entries marked noindex.
+Turn on `/sitemap.xml` in settings if you want a sitemap. It lists live entries with URLs and last-modified dates. You can limit it to selected sections. It omits entries where you turned on **Hide from search engines** in the SEO Meta field.
 
 ## Data and privacy
 

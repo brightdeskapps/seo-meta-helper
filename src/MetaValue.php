@@ -18,7 +18,7 @@ final class MetaValue implements JsonSerializable
 
     public static function from(array $data): self
     {
-        $clean = static fn($v): string => trim(preg_replace('/\s+/u', ' ', strip_tags((string)$v)) ?? '');
+        $clean = static fn($v): string => trim(preg_replace('/\s+/u', ' ', Meta::withoutTags((string)$v)) ?? '');
         return new self(
             mb_substr($clean($data['title'] ?? ''), 0, 200),
             mb_substr($clean($data['description'] ?? ''), 0, 400),

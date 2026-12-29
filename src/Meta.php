@@ -190,6 +190,12 @@ final class Meta
         return rtrim($space !== false && $space > $max / 2 ? mb_substr($short, 0, $space) : $short, " ,.;:") . '…';
     }
 
+    /** Removes HTML tags and nothing else. strip_tags() would also drop all text after "kids <3 years". */
+    public static function withoutTags(string $text): string
+    {
+        return preg_replace('~</?[a-z](?:"[^"]*"|\'[^\']*\'|[^<>"\'])*>|</?[a-z][^<>]*>|<!--.*?-->~is', '', $text) ?? $text;
+    }
+
     private static function plain(ElementInterface $element, string $handle): string
     {
         try {
@@ -197,7 +203,7 @@ final class Meta
         } catch (\Throwable) {
             return '';
         }
-        $text = html_entity_decode(strip_tags((string)$raw), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = html_entity_decode($raw instanceof Markup ? strip_tags((string)$raw) : self::withoutTags((string)$raw), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
     }
 
