@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace brightdesk\seometa\controllers;
 
 use brightdesk\seometa\Meta;
+use brightdesk\seometa\PageReader;
 use Craft;
+use craft\helpers\UrlHelper;
 use craft\web\Controller;
 use yii\web\ForbiddenHttpException;
 use yii\web\Response;
@@ -35,18 +37,17 @@ final class CheckController extends Controller
             return $this->asJson(['ok' => false, 'message' => Craft::t('seo-meta-helper', 'check.notLive')]);
         }
         try {
-            $response = Craft::createGuzzleClient(['timeout' => 8, 'allow_redirects' => ['max' => 3]])->get($url, [
-                'headers' => ['Accept' => 'text/html'],
-                'http_errors' => false,
-            ]);
+            [$code, $html, $cut] = PageReader::read(Craft::createGuzzleClient(['timeout' => 8]), $url, $this->ownAddresses(), self::MAX_BYTES);
         } catch (\Throwable) {
             return $this->asJson(['ok' => false, 'message' => Craft::t('seo-meta-helper', 'check.unreachable')]);
         }
-        if ($response->getStatusCode() >= 400) {
-            return $this->asJson(['ok' => false, 'message' => Craft::t('seo-meta-helper', 'check.status', ['code' => $response->getStatusCode()])]);
+        if ($code < 200 || $code >= 300) {
+            return $this->asJson(['ok' => false, 'message' => Craft::t('seo-meta-helper', 'check.status', ['code' => $code])]);
         }
-        $html = substr((string)$response->getBody(), 0, self::MAX_BYTES);
         $counts = Meta::count($html);
+        if ($counts === null) {
+            return $this->asJson(['ok' => false, 'message' => Craft::t('seo-meta-helper', $cut ? 'check.truncated' : 'check.noHead')]);
+        }
         $meta = Meta::resolve($element);
         $rows = [];
         foreach ($counts as $kind => $n) {
@@ -70,5 +71,17 @@ final class CheckController extends Controller
                 ? Craft::t('seo-meta-helper', 'check.clean')
                 : Craft::t('seo-meta-helper', 'check.dupes', ['n' => $dupes]),
         ]);
+    }
+
+    /** @return string[] addresses of the configured sites */
+    private function ownAddresses(): array
+    {
+        $own = [];
+        foreach (Craft::$app->getSites()->getAllSites() as $site) {
+            $base = (string)$site->getBaseUrl();
+            // A base URL such as "/de" has no host of its own.
+            $own[] = parse_url($base, PHP_URL_HOST) ? $base : UrlHelper::siteUrl('', null, null, $site->id);
+        }
+        return $own;
     }
 }

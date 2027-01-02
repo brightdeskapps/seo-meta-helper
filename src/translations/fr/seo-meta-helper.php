@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'Le titre fait {n} caractères',
     'charsOnly' => '{n} sur {max} caractères',
     'state.none' => 'Pas nécessaire',
+    'check.truncated' => 'La page dépasse 3 Mo avant la fin de son en-tête HTML.',
+    'check.noHead' => 'La page ne contient pas un en-tête HTML complet.',
 ];

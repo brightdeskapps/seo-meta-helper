@@ -36,6 +36,9 @@ final class MetaCheck extends Utility
         $rows = [];
         $scanned = 0;
         foreach (Entry::find()->status(null)->uri(':notempty:')->limit(self::SCAN)->orderBy(['dateUpdated' => SORT_DESC])->each() as $entry) {
+            if (!Craft::$app->getElements()->canView($entry)) {
+                continue;
+            }
             $meta = Meta::resolve($entry);
             if ($meta === null) {
                 continue;

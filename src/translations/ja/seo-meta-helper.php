@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'タイトルが{n}文字',
     'charsOnly' => '{n}/{max}文字',
     'state.none' => '不要',
+    'check.truncated' => 'ページの head が完了する前に 3 MB の上限に達しました。',
+    'check.noHead' => 'ページから完全な HTML の head が返されませんでした。',
 ];

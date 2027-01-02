@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'Titel hat {n} Zeichen',
     'charsOnly' => '{n} von {max} Zeichen',
     'state.none' => 'Nicht nötig',
+    'check.truncated' => 'Die Seite überschreitet 3 MB, bevor ihr Kopfbereich vollständig ist.',
+    'check.noHead' => 'Die Seite hat keinen vollständigen HTML-Kopfbereich zurückgegeben.',
 ];

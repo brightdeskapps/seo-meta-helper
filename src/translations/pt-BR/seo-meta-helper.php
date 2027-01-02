@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'Título tem {n} caracteres',
     'charsOnly' => '{n} de {max} caracteres',
     'state.none' => 'Não precisa',
+    'check.truncated' => 'A página ultrapassou 3 MB antes de concluir o cabeçalho HTML.',
+    'check.noHead' => 'A página não retornou um cabeçalho HTML completo.',
 ];

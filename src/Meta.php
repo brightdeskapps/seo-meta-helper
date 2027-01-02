@@ -8,6 +8,7 @@ use brightdesk\seometa\fields\SeoMetaField;
 use Craft;
 use craft\base\ElementInterface;
 use craft\elements\Asset;
+use craft\elements\db\AssetQuery;
 use craft\helpers\Html;
 use Twig\Markup;
 
@@ -93,7 +94,7 @@ final class Meta
         $out[] = Html::tag('meta', '', ['name' => 'twitter:card', 'content' => $m['image'] ? 'summary_large_image' : 'summary']);
         $robots = $m['robots'] ?? [];
         if ($m['noindex']) {
-            $robots = array_values(array_unique(['noindex', ...array_diff($robots, ['index', 'all'])]));
+            $robots = array_values(array_unique(['noindex', ...array_filter($robots, static fn(string $rule): bool => !in_array(strtolower($rule), ['index', 'all', 'noindex'], true))]));
         }
         if ($robots !== []) {
             $out[] = Html::tag('meta', '', ['name' => 'robots', 'content' => implode(', ', $robots)]);
@@ -101,82 +102,125 @@ final class Meta
         return implode("\n", $out) . "\n";
     }
 
-    /** Tags the plugin replaces in the page head. Each pattern matches one whole tag. */
-    public static function headPatterns(): array
+    /** Counts supported tags in a complete page head. */
+    public static function count(string $html): ?array
     {
-        return [
-            'title' => '#<title\b[^>]*>.*?</title>#is',
-            'description' => '#<meta\b[^>]*\bname=["\']description["\'][^>]*>#i',
-            'robots' => '#<meta\b[^>]*\bname=["\']robots["\'][^>]*>#i',
-            'canonical' => '#<link\b[^>]*\brel=["\']canonical["\'][^>]*>#i',
-            'og' => '#<meta\b[^>]*\bproperty=["\']og:(title|description|url|type|image|site_name)["\'][^>]*>#i',
-            'twitter' => '#<meta\b[^>]*\bname=["\']twitter:card["\'][^>]*>#i',
-        ];
-    }
-
-    /** Counts each kind of tag in the head of an HTML page. */
-    public static function count(string $html): array
-    {
-        $head = self::head($html) ?? '';
-        $counts = [];
-        foreach (self::headPatterns() as $kind => $pattern) {
-            if ($kind === 'og') {
-                preg_match_all($pattern, $head, $found);
-                foreach (['title', 'description', 'url', 'image'] as $p) {
-                    $counts['og:' . $p] = count(array_filter($found[1], static fn($x) => strtolower($x) === $p));
-                }
-                continue;
+        $head = self::head($html);
+        if ($head === null) {
+            return null;
+        }
+        $counts = array_fill_keys(['title', 'description', 'robots', 'canonical', 'og:title', 'og:description', 'og:url', 'og:image', 'twitter'], 0);
+        foreach ($head['tags'] as [$kind]) {
+            if (isset($counts[$kind])) {
+                $counts[$kind]++;
             }
-            $counts[$kind] = preg_match_all($pattern, $head);
         }
         return $counts;
     }
 
-    /** Puts one set of tags at the top of the page head, removing what the template printed when asked. */
+    /** Puts one set of tags at the top of the head while preserving the rest of the original HTML. */
     public static function inject(string $html, array $m, bool $replace): string
     {
-        if (!preg_match('#<head\b[^>]*>#i', $html, $open, PREG_OFFSET_CAPTURE)) {
+        $head = self::head($html);
+        if ($head === null) {
             return $html;
         }
-        $start = $open[0][1] + strlen($open[0][0]);
-        $end = stripos($html, '</head>', $start);
-        if ($end === false) {
-            return $html;
-        }
-        $head = substr($html, $start, $end - $start);
         if ($replace) {
-            // The template may hide a page on purpose (staging, thank-you pages). Keep its robots rules in our one tag.
-            $m['robots'] = self::robotsRules($head);
-            $head = preg_replace(array_values(self::headPatterns()), '', $head) ?? $head;
-            $head = preg_replace('/^[ \t]*\R/m', '', $head) ?? $head;
+            $rules = [];
+            $parts = [];
+            $offset = 0;
+            foreach ($head['tags'] as [$kind, $start, $end, $value]) {
+                if ($kind === 'robots') {
+                    array_push($rules, ...array_map('trim', explode(',', $value)));
+                }
+                $parts[] = substr($html, $offset, $start - $offset);
+                $offset = $end;
+            }
+            $parts[] = substr($html, $offset);
+            $html = implode('', $parts);
+            $m['robots'] = array_values(array_unique(array_filter($rules, 'strlen')));
         }
-        // Keep a charset declaration first, then one set of tags.
-        $charset = '';
-        if (preg_match('#^\s*<meta\b[^>]*\bcharset=[^>]*>#i', $head, $cs)) {
-            $charset = $cs[0];
-            $head = substr($head, strlen($cs[0]));
-        }
-        return substr($html, 0, $start) . $charset . "\n" . self::html($m) . ltrim($head, "\r\n") . substr($html, $end);
+        return substr_replace($html, "\n" . self::html($m), $head['insert'], 0);
     }
 
-    /** @return string[] Rules from the robots tags already in the head, for example ['noindex', 'nofollow']. */
-    private static function robotsRules(string $head): array
+    /**
+     * Finds actual head tags and their byte ranges. Keep comments, raw text and template contents
+     * out of both the counts and replacements, and leave unrelated markup byte-for-byte intact.
+     */
+    private static function head(string $html): ?array
     {
-        preg_match_all(self::headPatterns()['robots'], $head, $tags);
-        $rules = [];
-        foreach ($tags[0] as $tag) {
-            if (preg_match('#\bcontent=(["\'])(.*?)\1#is', $tag, $content)) {
-                foreach (explode(',', strtolower(html_entity_decode($content[2]))) as $rule) {
-                    $rules[] = trim($rule);
+        $pattern = <<<'REGEX'
+~<!--.*?(?:--!?\>|\z)|<![^>]*>|<(/?)([a-z][^\s/>]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>~is
+REGEX;
+        $offset = 0;
+        $insert = null;
+        $tags = [];
+        $templates = 0;
+        while (preg_match($pattern, $html, $token, PREG_OFFSET_CAPTURE, $offset)) {
+            [$markup, $start] = $token[0];
+            $offset = $start + strlen($markup);
+            if (!isset($token[2])) {
+                continue;
+            }
+            $name = strtolower($token[2][0]);
+            $closing = $token[1][0] !== '';
+            if ($name === 'template') {
+                $templates = max(0, $templates + ($closing ? -1 : 1));
+                continue;
+            }
+            if (!$closing && in_array($name, ['script', 'style', 'title', 'noscript', 'textarea', 'xmp', 'iframe', 'noembed', 'noframes'], true)) {
+                if (!preg_match('~</' . $name . '\s*>~i', $html, $end, PREG_OFFSET_CAPTURE, $offset)) {
+                    return null;
                 }
+                $offset = $end[0][1] + strlen($end[0][0]);
+            }
+            if ($templates !== 0) {
+                continue;
+            }
+            if ($name === 'head') {
+                if ($closing) {
+                    return $insert === null ? null : ['insert' => $insert, 'tags' => $tags];
+                }
+                $insert ??= $offset;
+                continue;
+            }
+            if ($name === 'body') {
+                return null;
+            }
+            if ($insert === null || $closing || !in_array($name, ['title', 'meta', 'link'], true)) {
+                continue;
+            }
+            $attrs = self::attributes($token[3][0]);
+            if ($name === 'meta' && isset($attrs['charset']) && trim(substr($html, $insert, $start - $insert)) === '') {
+                $insert = $offset;
+            }
+            $kind = match ($name) {
+                'title' => 'title',
+                'link' => strtolower($attrs['rel'] ?? '') === 'canonical' ? 'canonical' : '',
+                'meta' => match (strtolower($attrs['name'] ?? '')) {
+                    'robots', 'description' => strtolower($attrs['name']),
+                    'twitter:card' => 'twitter',
+                    default => strtolower($attrs['property'] ?? ''),
+                },
+            };
+            if (in_array($kind, ['title', 'description', 'robots', 'canonical', 'twitter', 'og:title', 'og:description', 'og:url', 'og:image', 'og:type', 'og:site_name'], true)) {
+                $tags[] = [$kind, $start, $offset, $attrs['content'] ?? ''];
             }
         }
-        return array_values(array_unique(array_filter($rules)));
+        return null;
     }
 
-    private static function head(string $html): ?string
+    private static function attributes(string $text): array
     {
-        return preg_match('#<head\b[^>]*>(.*?)</head>#is', $html, $mm) ? $mm[1] : null;
+        $pattern = <<<'REGEX'
+~([^\s/="'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?~
+REGEX;
+        preg_match_all($pattern, $text, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+        $attrs = [];
+        foreach ($matches as [, $name, $double, $single, $bare]) {
+            $attrs[strtolower($name)] ??= html_entity_decode($double ?? $single ?? $bare ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        return $attrs;
     }
 
     /** Shortens text at a word boundary so it fits $max characters, ellipsis included. */
@@ -217,7 +261,7 @@ final class Meta
         } catch (\Throwable) {
             return null;
         }
-        $asset = is_object($query) && method_exists($query, 'one') ? $query->one() : null;
+        $asset = $query instanceof AssetQuery ? (clone $query)->kind('image')->one() : null;
         if (!$asset instanceof Asset) {
             return null;
         }

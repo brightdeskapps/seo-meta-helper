@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'El título tiene {n} caracteres',
     'charsOnly' => '{n} de {max} caracteres',
     'state.none' => 'No hace falta',
+    'check.truncated' => 'La página superó los 3 MB antes de completar su cabecera HTML.',
+    'check.noHead' => 'La página no devolvió una cabecera HTML completa.',
 ];

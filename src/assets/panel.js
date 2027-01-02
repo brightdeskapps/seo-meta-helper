@@ -6,7 +6,7 @@ let started = false;
 export function start(root) {
     if (started || root?.dataset.metrics !== '1') return;
     started = true;
-    initTelemetry('craft-seometa', '1.0.1');
+    initTelemetry('craft-seometa', '1.0.2');
     ev('open');
 }
 

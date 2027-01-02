@@ -68,4 +68,6 @@ return [
     'issue.longTitle' => 'Title is {n} characters',
     'charsOnly' => '{n} of {max} characters',
     'state.none' => 'None needed',
+    'check.truncated' => 'The page exceeded the 3 MB limit before its head was complete.',
+    'check.noHead' => 'The page did not return a complete HTML head.',
 ];
